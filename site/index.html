@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stablecoin Reconcile — Zero-API-Key Multichain &amp; Arc Dual-Precision CLI</title>
+<style>
+:root {
+  --bg: #070b12;
+  --surface: #0f1624;
+  --surface-2: #151f33;
+  --border: #22304a;
+  --text: #e6edf7;
+  --muted: #8ea3c1;
+  --accent: #38bdf8;
+  --accent-2: #34d399;
+  --warn: #fbbf24;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif; background: radial-gradient(circle at 15% 0%, #10203a 0%, var(--bg) 45%); color: var(--text); line-height: 1.6; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.nav { max-width: 1120px; margin: 0 auto; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(34,48,74,0.6); }
+.logo { font-weight: 700; font-size: 16px; letter-spacing: 0.4px; color: #fff; }
+.nav-links { display: flex; gap: 20px; font-size: 14px; color: var(--muted); }
+.nav-links a { color: var(--muted); }
+.nav-links a:hover { color: #fff; text-decoration: none; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 48px 24px 80px; }
+.badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(56,189,248,0.12); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); margin-bottom: 16px; }
+.badge-warn { background: rgba(251,191,36,0.12); color: var(--warn); border-color: rgba(251,191,36,0.35); }
+.badge-green { background: rgba(52,211,153,0.12); color: var(--accent-2); border-color: rgba(52,211,153,0.35); }
+h1 { font-size: clamp(30px, 4.4vw, 48px); line-height: 1.15; margin: 0 0 16px; color: #fff; letter-spacing: -0.02em; }
+.lead { font-size: 18px; color: var(--muted); max-width: 760px; margin: 0 0 28px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+.btn { display: inline-block; padding: 12px 22px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; border: 1px solid transparent; transition: opacity .15s; }
+.btn-primary { background: var(--accent); color: #06101c; }
+.btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+.btn:hover { opacity: 0.9; text-decoration: none; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 28px 0 48px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+.stat .k { font-size: 24px; font-weight: 700; color: #fff; }
+.stat .v { font-size: 13px; color: var(--muted); }
+section { margin-top: 56px; }
+h2 { font-size: 26px; margin: 0 0 10px; color: #fff; }
+.sec-sub { color: var(--muted); font-size: 15px; margin: 0 0 22px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+input[type="search"], select { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 14px; }
+input[type="search"] { min-width: 240px; flex: 1; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid rgba(34,48,74,0.7); vertical-align: top; }
+th { background: var(--surface-2); color: #9eb4d2; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; }
+.card.featured { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,0.25); }
+.price { font-size: 32px; font-weight: 700; color: #fff; margin: 10px 0 4px; }
+.price span { font-size: 14px; color: var(--muted); font-weight: 400; }
+ul.clean { list-style: none; padding: 0; margin: 14px 0 20px; color: var(--muted); font-size: 14px; flex: 1; }
+ul.clean li { margin: 7px 0; padding-left: 16px; position: relative; }
+ul.clean li::before { content: "•"; color: var(--accent-2); position: absolute; left: 0; }
+.paybox { background: var(--surface-2); border: 1px dashed var(--accent); border-radius: 12px; padding: 22px 24px; margin-top: 24px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; background: #080d17; border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; overflow-x: auto; color: #a5f3fc; }
+details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 600; color: #fff; font-size: 15px; }
+details p { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top: 1px solid rgba(34,48,74,0.6); color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="logo">STABLECOIN RECONCILE</div>
+  <div class="nav-links">
+    <a href="#arc">Arc Dual-Precision</a>
+    <a href="#sample">Interactive Ledger</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#payment">USDC Checkout</a>
+    <a href="#faq">FAQ</a>
+  </div>
+</nav>
+<main class="wrap">
+  <div class="badge badge-green">ZERO API KEYS · ZERO PRIVATE KEYS · ARC DUAL-PRECISION NATIVE</div>
+  <h1>Audit-Ready USDC &amp; EURC Reconciliation<br>Without Paid RPC Keys or Float Drift.</h1>
+  <p class="lead">Built for DAO Treasuries, Web3 Dev Studios, and Global Stablecoin Payroll teams. Pull read-only transfers across Arc, Base, and Arbitrum using pure integer (<code>uint256</code>) math, cleanly separate Arc 18-decimal native USDC gas from 6-decimal ERC-20 flows, and export QuickBooks/Xero CSVs + SHA-256 tamper-evident invoices.</p>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="#sample">Inspect Dual-Precision Ledger</a>
+    <a class="btn btn-secondary" href="#pricing">View Team Licenses</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">0 API Keys</div><div class="v">Public Read-Only JSON-RPC &amp; Blockscout</div></div>
+    <div class="stat"><div class="k">6 vs 18 dec</div><div class="v">Native Arc Dual-Precision Separation</div></div>
+    <div class="stat"><div class="k">uint256</div><div class="v">Exact Integer Accounting · Zero Float Errors</div></div>
+    <div class="stat"><div class="k">SHA-256</div><div class="v">Deterministic Invoice &amp; CSV Export</div></div>
+  </div>
+
+  <section id="arc">
+    <h2>Why Standard Crypto Tax Tools Break on Arc</h2>
+    <p class="sec-sub">On Arc, native USDC gas uses <strong>18 decimals</strong> while the USDC ERC-20 interface (<code>0x3600000000000000000000000000000000000000</code>) and EURC (<code>0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1</code>) use <strong>6 decimals</strong>. Mixing them silently corrupts treasury trial balances by 10<sup>12</sup>.</p>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Strict Sub-Ledger Split</h3>
+        <p style="color:var(--muted);font-size:14px">Business transfers (6-dec ERC-20) and gas fees (18-dec native) are booked into separate chart-of-accounts rows using exact integer arithmetic.</p>
+      </div>
+      <div class="card">
+        <h3>Zero-API-Key Public Fallback</h3>
+        <p style="color:var(--muted);font-size:14px">No $200/mo explorer or enterprise tax SaaS required. Uses read-only public endpoints and offline CSV/JSONL ingestion.</p>
+      </div>
+      <div class="card">
+        <h3>QuickBooks, Xero &amp; SHA-256 PDF</h3>
+        <p style="color:var(--muted);font-size:14px">Exports accountant-ready CSVs plus deterministic invoice receipts stamped with SHA-256 digests for DAO governance archives.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="sample">
+    <h2>Interactive Multichain Reconciliation Preview</h2>
+    <p class="sec-sub">Filter by chain or asset to inspect how 6-decimal ERC-20 payouts and 18-decimal Arc native gas are reconciled without floating-point rounding.</p>
+    <div class="controls">
+      <select id="chain">
+        <option value="ALL">All Chains (Arc / Base / Arbitrum)</option>
+        <option value="Arc">Arc Only</option>
+        <option value="Base">Base Only</option>
+        <option value="Arbitrum">Arbitrum Only</option>
+      </select>
+      <input id="q" type="search" placeholder="Search asset, contract, or account...">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Chain</th><th>Asset &amp; Precision</th><th>Contract</th><th>Raw uint256</th><th>Normalized Amount</th><th>Ledger Account</th><th>Tx Hash</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <h2>Transparent Pure-USDC Licensing</h2>
+    <div class="grid-3">
+      <div class="card">
+        <div class="badge">STARTER</div>
+        <h3>Solo / Freelance CLI Pack</h3>
+        <div class="price">39 <span>USDC one-time</span></div>
+        <ul class="clean">
+          <li>Up to 3 wallets across Arc, Base &amp; Arbitrum</li>
+          <li>QuickBooks &amp; Xero CSV export templates</li>
+          <li>SHA-256 deterministic invoice generator</li>
+          <li>Runs 100% locally — zero cloud data upload</li>
+        </ul>
+        <a class="btn btn-secondary" href="#payment">Buy Starter in USDC</a>
+      </div>
+      <div class="card featured">
+        <div class="badge badge-green">DAO TREASURY</div>
+        <h3>Multichain Treasury Suite</h3>
+        <div class="price">149 <span>USDC one-time</span></div>
+        <ul class="clean">
+          <li>Unlimited treasury &amp; multisig Safe addresses</li>
+          <li>Native Arc 6-dec / 18-dec dual-precision split + EURC</li>
+          <li>Contributor batch payroll reconciliation rules</li>
+          <li>Monthly close markdown + CSV audit bundle</li>
+        </ul>
+        <a class="btn btn-primary" href="#payment">Get DAO Suite (149 USDC)</a>
+      </div>
+      <div class="card">
+        <div class="badge">STUDIO / AGENCY</div>
+        <h3>Custom Accounting Setup</h3>
+        <div class="price">499 <span>USDC one-time</span></div>
+        <ul class="clean">
+          <li>Custom chart-of-accounts mapping for your CPA</li>
+          <li>Multi-entity USDC/EURC consolidation templates</li>
+          <li>Custom chain RPC &amp; archive node configuration</li>
+          <li>Direct async onboarding via Telegram/Email</li>
+        </ul>
+        <a class="btn btn-secondary" href="#payment">Book Studio License</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="payment">
+    <h2>Direct USDC Settlement (Zero Intermediaries)</h2>
+    <div class="paybox">
+      <p style="margin-top:0"><strong>Supported Settlement:</strong> USDC on Base, Arbitrum, Polygon, or Solana.</p>
+      <div class="mono">EVM (Base / Arbitrum / Polygon) USDC Address: 0xYOUR_USDC_WALLET_ADDRESS_PLACEHOLDER</div>
+      <div class="mono" style="margin-top:8px">Solana USDC Address: YOUR_SOLANA_USDC_ADDRESS_PLACEHOLDER</div>
+      <p style="margin-bottom:0;color:var(--muted);font-size:13px">Before launch: replace placeholder addresses above with your verified self-custody wallet.</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Frequently Asked Questions</h2>
+    <details><summary>Does this tool ever touch our multisig or request signing permissions?</summary><p>No. It is strictly read-only and takes public wallet addresses or exported CSV/JSONL files only.</p></details>
+    <details><summary>Why integer uint256 math instead of standard float?</summary><p>IEEE-754 floating point cannot represent 18-decimal gas values alongside 6-decimal stablecoin transfers without silent rounding errors during monthly audit closes.</p></details>
+  </section>
+</main>
+<footer>
+  <div>Stablecoin Reconcile · Zero-API-Key Multichain Accounting</div>
+  <div>Self-Contained Static Page · Zero Trackers · Direct USDC Only</div>
+</footer>
+<script>
+const ROWS = [{"chain":"Arc","asset":"USDC (ERC-20 6-dec)","contract":"0x3600...0000","rawUint":"25000000000","amount":"25,000.000000","account":"Treasury Ops Payout","hash":"0x8a1c...9f02"},{"chain":"Arc","asset":"USDC (Native Gas 18-dec)","contract":"NATIVE_GAS","rawUint":"420000000000000","amount":"0.000420000000000000","account":"Gas Expense (Separated)","hash":"0x8a1c...9f02"},{"chain":"Arc","asset":"EURC (ERC-20 6-dec)","contract":"0xbEf5...21c1","rawUint":"8500000000","amount":"8,500.000000","account":"EU Vendor Invoice #INV-204","hash":"0x4d9e...11c4"},{"chain":"Base","asset":"USDC (ERC-20 6-dec)","contract":"0x8335...2913","rawUint":"12000000000","amount":"12,000.000000","account":"Contributor Payroll","hash":"0x1b7a...5e88"},{"chain":"Arbitrum","asset":"USDC (ERC-20 6-dec)","contract":"0xaf88...5831","rawUint":"499000000","amount":"499.000000","account":"Client Settlement","hash":"0x9c2f...3a71"}];
+const tbody = document.getElementById('tbody');
+const chain = document.getElementById('chain');
+const q = document.getElementById('q');
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function render(){
+  const c = chain.value, term = q.value.trim().toLowerCase();
+  const f = ROWS.filter(r => (c==='ALL'||r.chain===c) && (!term||(r.asset+' '+r.account+' '+r.contract).toLowerCase().includes(term)));
+  tbody.innerHTML = f.map(r => '<tr><td>'+esc(r.chain)+'</td><td><strong>'+esc(r.asset)+'</strong></td><td><code>'+esc(r.contract)+'</code></td><td><code>'+esc(r.rawUint)+'</code></td><td><strong>'+esc(r.amount)+'</strong></td><td>'+esc(r.account)+'</td><td><code>'+esc(r.hash)+'</code></td></tr>').join('') || '<tr><td colspan="7" style="color:#8ea3c1">No matching ledger rows.</td></tr>';
+}
+chain.addEventListener('change', render);
+q.addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
