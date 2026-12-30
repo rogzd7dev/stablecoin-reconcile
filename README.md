@@ -78,3 +78,30 @@ python3 -m unittest discover -s tests
 ## License
 
 MIT License
+
+## Quick Demo (30 seconds, fully offline)
+
+The `examples/` folder ships a self-contained demo dataset with fictional
+placeholder addresses and transaction hashes (no real wallets, no network):
+
+- `demo_orders.csv` — four demo orders (two chains, two tokens)
+- `demo_events.json` — four normalized transfer events
+- `expected_report.json` — the exact report the command below produces
+
+Run the reconciliation end to end:
+
+```bash
+export PYTHONPATH=src
+python3 -m stablecoin_reconcile.cli reconcile \
+  --orders examples/demo_orders.csv --events examples/demo_events.json
+```
+
+The report sorts every order into the four buckets: DEMO-001 and DEMO-004
+are `matched`, DEMO-002 is `amount_mismatch` (paid 55.5 against 60.00
+expected), DEMO-003 is `missing` (no event ever arrived), and one event
+(7.75 USDC) is left over as `extra`. Compare the output with
+`examples/expected_report.json`, or run the demo end-to-end test:
+
+```bash
+python3 -m unittest discover -s tests -p "test_examples_demo.py"
+```
