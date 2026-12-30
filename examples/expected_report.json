@@ -1,0 +1,55 @@
+{
+  "counts": {
+    "matched": 2,
+    "amount_mismatch": 1,
+    "missing": 1,
+    "extra": 1
+  },
+  "items": [
+    {
+      "category": "matched",
+      "order_id": "DEMO-001",
+      "tx_hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "chain": "ethereum",
+      "token": "USDC",
+      "amount": "125",
+      "trace": "order DEMO-001: matched tx 0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa amount 125 USDC on ethereum"
+    },
+    {
+      "category": "amount_mismatch",
+      "order_id": "DEMO-002",
+      "tx_hash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "chain": "ethereum",
+      "token": "USDC",
+      "amount": "55.5",
+      "trace": "order DEMO-002: expected 60.00 USDC, found tx 0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb amount 55.5 (diff -4.50)"
+    },
+    {
+      "category": "missing",
+      "order_id": "DEMO-003",
+      "tx_hash": null,
+      "chain": "ethereum",
+      "token": "EURC",
+      "amount": "42.00",
+      "trace": "order DEMO-003: no EURC event to 0x9999999999999999999999999999999999999999 on ethereum in window [1700000000, 1700086400]"
+    },
+    {
+      "category": "matched",
+      "order_id": "DEMO-004",
+      "tx_hash": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "chain": "base",
+      "token": "USDC",
+      "amount": "18.25",
+      "trace": "order DEMO-004: matched tx 0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc amount 18.25 USDC on base"
+    },
+    {
+      "category": "extra",
+      "order_id": null,
+      "tx_hash": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "chain": "ethereum",
+      "token": "USDC",
+      "amount": "7.75",
+      "trace": "event ethereum:0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd amount 7.75 USDC to 0x9999999999999999999999999999999999999999 not consumed by any order"
+    }
+  ]
+}
