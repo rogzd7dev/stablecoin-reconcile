@@ -73,7 +73,7 @@ export PYTHONPATH=src
 python3 -m unittest discover -s tests
 ```
 
-49 tests, all offline against mock transports.
+54 tests, all offline against mock transports.
 
 ## License
 
@@ -105,3 +105,9 @@ expected), DEMO-003 is `missing` (no event ever arrived), and one event
 ```bash
 python3 -m unittest discover -s tests -p "test_examples_demo.py"
 ```
+
+## Links & Contact
+
+- **Hosted Cloud Actors (Apify Store)**: https://apify.com/bespoken/stablecoin-supply-tracker
+- **Updates & Direct Contact (X)**: https://x.com/amberintel
+- **GitHub Profile**: https://github.com/rogzd7dev
