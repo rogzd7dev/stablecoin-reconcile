@@ -1,5 +1,7 @@
 # Stablecoin Reconcile — Multichain USDC/EURC Reconciliation & Invoice CLI
 
+**Live page:** [https://rogzd7dev.github.io/stablecoin-reconcile/](https://rogzd7dev.github.io/stablecoin-reconcile/) (pricing and Base Network USDC payment details)
+
 A pure-Python (standard library only) toolkit that reconciles stablecoin
 orders against on-chain transfers across five chains, using read-only public
 endpoints and exact integer arithmetic (raw `uint256` amounts, `Decimal`
