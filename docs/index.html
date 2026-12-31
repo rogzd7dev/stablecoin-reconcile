@@ -81,7 +81,7 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
 <main class="wrap">
   <div class="badge badge-green">ZERO API KEYS · ZERO PRIVATE KEYS · ARC DUAL-PRECISION NATIVE</div>
   <h1>Audit-Ready USDC &amp; EURC Reconciliation<br>Without Paid RPC Keys or Float Drift.</h1>
-  <p class="lead">Built for DAO Treasuries, Web3 Dev Studios, and Global Stablecoin Payroll teams. Pull read-only transfers across Arc, Base, and Arbitrum using pure integer (<code>uint256</code>) math, cleanly separate Arc 18-decimal native USDC gas from 6-decimal ERC-20 flows, and export Accountant CSV/Accountant CSV CSVs + SHA-256 tamper-evident invoices.</p>
+  <p class="lead">Built for DAO Treasuries, Web3 Dev Studios, and Global Stablecoin Payroll teams. Pull read-only transfers across Arc, Base, and Arbitrum using pure integer (<code>uint256</code>) math, cleanly separate Arc 18-decimal native USDC gas from 6-decimal ERC-20 flows, and export Accountant CSV/Accountant CSV CSVs + Deterministic tamper-evident invoices.</p>
   <div class="cta-row">
     <a class="btn btn-primary" href="#sample">Inspect Dual-Precision Ledger</a>
     <a class="btn btn-secondary" href="#pricing">View Team Licenses</a>
@@ -90,7 +90,7 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
     <div class="stat"><div class="k">0 API Keys</div><div class="v">Public Read-Only JSON-RPC &amp; Blockscout</div></div>
     <div class="stat"><div class="k">6 vs 18 dec</div><div class="v">Native Arc Dual-Precision Separation</div></div>
     <div class="stat"><div class="k">uint256</div><div class="v">Exact Integer Accounting · Zero Float Errors</div></div>
-    <div class="stat"><div class="k">SHA-256</div><div class="v">Deterministic Invoice &amp; CSV Export</div></div>
+    <div class="stat"><div class="k">Deterministic</div><div class="v">Deterministic Invoice &amp; CSV Export</div></div>
   </div>
 
   <section id="arc">
@@ -99,15 +99,15 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
     <div class="grid-3">
       <div class="card">
         <h3>Strict Sub-Ledger Split</h3>
-        <p style="color:var(--muted);font-size:14px">Business transfers (6-dec ERC-20) and gas fees (18-dec native) are booked into separate chart-of-accounts rows using exact integer arithmetic.</p>
+        <p style="color:var(--muted);font-size:14px">Business transfers (6-dec ERC-20) and gas fees (18-dec native) are booked into separate sub-ledger rows using exact integer and Decimal arithmetic.</p>
       </div>
       <div class="card">
         <h3>Zero-API-Key Public Fallback</h3>
         <p style="color:var(--muted);font-size:14px">No 200 USD/mo explorer or enterprise tax SaaS required. Uses read-only public endpoints and offline CSV/JSONL ingestion.</p>
       </div>
       <div class="card">
-        <h3>Structured CSV, JSON &amp; SHA-256 Receipts</h3>
-        <p style="color:var(--muted);font-size:14px">Exports accountant-ready CSVs plus deterministic invoice receipts stamped with SHA-256 digests for DAO governance archives.</p>
+        <h3>Deterministic JSON &amp; HTML Invoice</h3>
+        <p style="color:var(--muted);font-size:14px">Generates deterministic JSON reconciliation reports (matched, amount_mismatch, missing, extra) and self-contained HTML invoices locally.</p>
       </div>
     </div>
   </section>
@@ -133,54 +133,40 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
   </section>
 
   <section id="pricing">
-    <h2>Transparent Pure-USDC Licensing</h2>
+    <h2>Open-Source MIT Tool (100% Free to Run Locally)</h2>
     <div class="grid-3">
-      <div class="card">
-        <div class="badge">STARTER</div>
-        <h3>Solo / Freelance CLI Pack</h3>
-        <div class="price">39 <span>USDC one-time</span></div>
-        <ul class="clean">
-          <li>Up to 3 wallets across Arc, Base &amp; Arbitrum</li>
-          <li>Structured CSV &amp; Markdown reconciliation exports</li>
-          <li>SHA-256 deterministic invoice generator</li>
-          <li>Runs 100% locally — zero cloud data upload</li>
-        </ul>
-        <a class="btn btn-secondary" href="#payment">Buy Starter in USDC</a>
-      </div>
       <div class="card featured">
-        <div class="badge badge-green">DAO TREASURY</div>
-        <h3>Multichain Treasury Suite</h3>
-        <div class="price">149 <span>USDC one-time</span></div>
+        <div class="badge badge-green">MIT OPEN SOURCE</div>
+        <h3>Core CLI (Available Now)</h3>
+        <div class="price">0 <span>USDC forever</span></div>
         <ul class="clean">
-          <li>Unlimited treasury &amp; multisig Safe addresses</li>
-          <li>Native Arc 6-dec / 18-dec dual-precision split + EURC</li>
-          <li>Contributor batch payroll reconciliation rules</li>
-          <li>Monthly close markdown + CSV audit bundle</li>
+          <li>Public RPC fetch for Ethereum, Arbitrum, Base &amp; Arc (+ Tron/Solana parsers)</li>
+          <li>Exact integer/Decimal matching against CSV order ledgers</li>
+          <li>Deterministic JSON reconciliation report + self-contained HTML invoice</li>
+          <li>54 offline unit tests, Python 3.12+ standard library only</li>
         </ul>
-        <a class="btn btn-primary" href="#payment">Get DAO Suite (149 USDC)</a>
+        <a class="btn btn-primary" href="https://github.com/rogzd7dev/stablecoin-reconcile">View Code on GitHub</a>
       </div>
       <div class="card">
-        <div class="badge">STUDIO / AGENCY</div>
-        <h3>Custom Accounting Setup</h3>
-        <div class="price">499 <span>USDC one-time</span></div>
+        <div class="badge">CUSTOM INTEGRATION</div>
+        <h3>Custom Ledger / Chain Adapter</h3>
+        <div class="price">Custom <span>scoped per request</span></div>
         <ul class="clean">
-          <li>Custom chart-of-accounts mapping for your CPA</li>
-          <li>Multi-entity USDC/EURC consolidation templates</li>
-          <li>Custom chain RPC &amp; archive node configuration</li>
-          <li>Direct async onboarding via Telegram/Email</li>
+          <li>Need a specific chain, token (e.g. wstETH), or custom report format?</li>
+          <li>Scoped in writing first with explicit deliverables and acceptance tests</li>
+          <li>MIT-licensed code delivery; zero custody, zero private keys</li>
+          <li>Direct Base USDC settlement upon acceptance</li>
         </ul>
-        <a class="btn btn-secondary" href="#payment">Book Studio License</a>
+        <a class="btn btn-secondary" href="https://x.com/amberintel">Request Scope via @amberintel</a>
       </div>
     </div>
   </section>
 
   <section id="payment">
-    <h2>Direct USDC Settlement (Zero Intermediaries)</h2>
+    <h2>Contact &amp; Verification</h2>
     <div class="paybox">
-      <p style="margin:0 0 6px"><strong>Pay to (Base Network USDC ONLY):</strong></p>
-      <div class="mono" id="pay-address">0xAf16b0EbeC8d64615c7151AD315026Adf1cfb9B8</div>
-      <p style="color:#f87171;font-weight:700;margin:10px 0">Base Network USDC ONLY. Do not send from Ethereum, Solana, TRON or any other network, and do not send USDT or any other token. Payments sent on the wrong network or in the wrong token may be permanently lost.</p>
-      <p style="margin-bottom:0;color:var(--muted);font-size:13px">After paying, send the transaction hash (Tx Hash) and the tier you chose by DM to <a href="https://x.com/amberintel" target="_blank" rel="noopener">@amberintel on X</a> or in a <a href="https://github.com/rogzd7dev/stablecoin-reconcile/issues" target="_blank" rel="noopener">GitHub Issue</a> to confirm delivery. Want a free sample first? DM <a href="https://x.com/amberintel" target="_blank" rel="noopener">@amberintel</a>.</p>
+      <p style="margin-top:0"><strong>Open-Source Core:</strong> Clone and run locally from <a href="https://github.com/rogzd7dev/stablecoin-reconcile">github.com/rogzd7dev/stablecoin-reconcile</a> — no payment or API key required.</p>
+      <p style="margin-bottom:0;color:var(--muted);font-size:13px">For custom integration scopes, DM <a href="https://x.com/amberintel">@amberintel on X</a> or open an issue on <a href="https://github.com/rogzd7dev/stablecoin-reconcile/issues">GitHub</a>. Direct Base USDC settlement address is issued per agreed scope.</p>
     </div>
   </section>
 
@@ -195,7 +181,7 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
   <div>Self-Contained Static Page · Zero Trackers · Direct USDC Only</div>
 </footer>
 <script>
-const ROWS = [{"chain":"Arc","asset":"USDC (ERC-20 6-dec)","contract":"0x3600...0000","rawUint":"25000000000","amount":"25,000.000000","account":"Treasury Ops Payout","hash":"0x8a1c...9f02"},{"chain":"Arc","asset":"USDC (Native Gas 18-dec)","contract":"NATIVE_GAS","rawUint":"420000000000000","amount":"0.000420000000000000","account":"Gas Expense (Separated)","hash":"0x8a1c...9f02"},{"chain":"Arc","asset":"EURC (ERC-20 6-dec)","contract":"0xbEf5...21c1","rawUint":"8500000000","amount":"8,500.000000","account":"EU Vendor Invoice #INV-204","hash":"0x4d9e...11c4"},{"chain":"Base","asset":"USDC (ERC-20 6-dec)","contract":"0x8335...2913","rawUint":"12000000000","amount":"12,000.000000","account":"Contributor Payroll","hash":"0x1b7a...5e88"},{"chain":"Arbitrum","asset":"USDC (ERC-20 6-dec)","contract":"0xaf88...5831","rawUint":"499000000","amount":"499.000000","account":"Client Settlement","hash":"0x9c2f...3a71"}];
+const ROWS = [{"chain":"Arc","asset":"USDC (ERC-20 6-dec)","contract":"0x3600...0000","rawUint":"25000000000","amount":"25,000.000000","account":"Treasury Ops Payout","hash":"0x8a1c...9f02"},{"chain":"Arc","asset":"USDC (Native Gas 18-dec)","contract":"NATIVE_GAS","rawUint":"420000000000000","amount":"0.000420000000000000","account":"Gas Expense (Separated)","hash":"0x8a1c...9f02"},{"chain":"Arc","asset":"EURC (ERC-20 6-dec)","contract":"0xbEf5...21c1","rawUint":"8500000000","amount":"8,500.000000","account":"EU Vendor Invoice #INV-204","hash":"0x4d9e...11c4"},{"chain":"Base","asset":"USDC (ERC-20 6-dec)","contract":"0x8335...2913","rawUint":"12000000000","amount":"12,000.000000","account":"Contributor Payout","hash":"0x1b7a...5e88"},{"chain":"Arbitrum","asset":"USDC (ERC-20 6-dec)","contract":"0xaf88...5831","rawUint":"499000000","amount":"499.000000","account":"Client Settlement","hash":"0x9c2f...3a71"}];
 const tbody = document.getElementById('tbody');
 const chain = document.getElementById('chain');
 const q = document.getElementById('q');
