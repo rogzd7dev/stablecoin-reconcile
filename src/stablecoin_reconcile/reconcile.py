@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import csv
 import io
+from bisect import bisect_left, bisect_right
+from collections import deque
 from dataclasses import dataclass, field
 from decimal import Decimal
 
@@ -98,55 +100,101 @@ def load_orders_csv(text: str) -> list[Order]:
     return orders
 
 
-def _addr_eq(a: str, b: str) -> bool:
-    return a.strip().lower() == b.strip().lower()
+def _norm(addr: str) -> str:
+    return addr.strip().lower()
 
 
-def _try_match(u0, adj, blocked, match_e, match_o):
-    """Breadth-first augmenting-path search (no recursion).
+def _payer_filter(orders, events):
+    """Events sent by the order's expected payer; all if none is named."""
+    masks: dict[str, int] = {}
 
-    Candidates are explored level by level: first the starting order's
-    own candidates in adjacency order (a free candidate is taken at
-    once, so existing pairings are never shuffled needlessly), then
-    orders reachable through one taken event, and so on. Only when a
-    free event is found does the search reassign, along the shortest
-    alternating path. ``blocked`` holds event indices consumed by
-    earlier layers; ``match_e``/``match_o`` are this layer's
-    event->order and order->event maps.
+    def allowed(oi, local):
+        if not orders[oi].from_addr:
+            return None
+        if not masks:
+            groups: dict[str, list[int]] = {}
+            for n, ei in enumerate(local):
+                groups.setdefault(_norm(events[ei].from_addr), []).append(n)
+            masks.update((p, _mask(g)) for p, g in groups.items())
+        return masks.get(_norm(orders[oi].from_addr), 0)
+    return allowed
+
+
+def _other_amount_filter(orders, events):
+    """Events whose amount differs from the order's."""
+    same: dict[Decimal, list[int]] = {}
+
+    def allowed(oi, local):
+        if not same:
+            for n, ei in enumerate(local):
+                same.setdefault(events[ei].amount, []).append(n)
+        return ~_mask(same.get(orders[oi].amount))
+    return allowed
+
+
+def _mask(indices) -> int:
+    """Bit set holding the given (sorted) indices."""
+    if not indices:
+        return 0
+    buf = bytearray(indices[-1] // 8 + 1)
+    for i in indices:
+        buf[i >> 3] |= 1 << (i & 7)
+    return int.from_bytes(buf, "little")
+
+
+def _match_layer(order_ids, free, edges):
+    """Maximum matching for one layer of one group of orders and events.
+
+    Events are bit positions; ``free`` holds the events not
+    taken by an earlier layer and ``edges(oi)`` the events order ``oi`` may
+    take. Orders are served in the given sequence, each by a breadth-first
+    augmenting-path search that looks at candidates in event order. A free
+    candidate is taken at once, and existing pairings change only along the
+    shortest alternating path. Returns {order: event}.
     """
-    from collections import deque
-
-    parent_e: dict[int, int] = {}
-    parent_o: dict[int, int] = {}
-    visited_e: set[int] = set()
-    visited_o: set[int] = {u0}
-    queue: deque[int] = deque([u0])
-    found = None
-    while queue and found is None:
-        u = queue.popleft()
-        for v in adj[u]:
-            if v in blocked or v in visited_e:
-                continue
-            visited_e.add(v)
-            parent_e[v] = u
-            if v not in match_e:
-                found = v
+    match_e: dict[int, int] = {}
+    match_o: dict[int, int] = {}
+    alive = free        # events that can still be part of an augmenting path
+    for u0 in order_ids:
+        unseen = alive
+        parent: dict[int, int] = {}
+        # Each entry is one order and its newly seen events, read lazily.
+        queue: deque = deque()
+        u, found = u0, None
+        while True:
+            new = edges(u) & unseen
+            hit = new & free
+            if hit:
+                found = (hit & -hit).bit_length() - 1
+                parent[found] = u
                 break
-            w = match_e[v]
-            if w not in visited_o:
-                visited_o.add(w)
-                parent_o[w] = v
-                queue.append(w)
-    if found is None:
-        return False
-    v = found
-    while True:
-        u = parent_e[v]
-        match_e[v] = u
-        match_o[u] = v
-        if u == u0:
-            return True
-        v = parent_o[u]
+            if new:
+                unseen ^= new
+                queue.append((u, bin(new)[:1:-1], 0))
+            if not queue:
+                break
+            src, bits, pos = queue.popleft()
+            v = bits.index("1", pos)
+            if bits.find("1", v + 1) >= 0:
+                queue.appendleft((src, bits, v + 1))
+            parent[v] = src
+            u = match_e[v]
+        if found is None:
+            # Nothing reached from here can ever lead to a free event, so
+            # later searches may skip all of it without changing the result.
+            alive = unseen
+            continue
+        free ^= 1 << found
+        v = found
+        while True:
+            u = parent[v]
+            previous = match_o.get(u)
+            match_e[v] = u
+            match_o[u] = v
+            if u == u0:
+                break
+            v = previous
+    return match_o
 
 
 def reconcile(orders: list[Order], events: list[TransferEvent]) -> ReconReport:
@@ -157,40 +205,76 @@ def reconcile(orders: list[Order], events: list[TransferEvent]) -> ReconReport:
     # reassigning an already-correct pairing is left to the
     # breadth-first augmenting search, never to processing order.
 
-    base_adj: list[list[int]] = []
-    for order in sorted_orders:
-        base_adj.append([
-            ei for ei, e in enumerate(ordered_events)
-            if e.chain == order.chain
-            and e.token == order.token
-            and _addr_eq(e.to_addr, order.to_addr)
-            and order.window_start <= e.timestamp <= order.window_end
-        ])
-
-    def payer_ok(order: Order, e: TransferEvent) -> bool:
-        return not order.from_addr or _addr_eq(e.from_addr, order.from_addr)
-
-    layer_defs = [
-        ("matched", lambda o, e: e.amount == o.amount and payer_ok(o, e)),
-        ("amount_mismatch", lambda o, e: bool(o.from_addr)
-         and _addr_eq(e.from_addr, o.from_addr) and e.amount != o.amount),
-        ("amount_mismatch", lambda o, e: True),
-    ]
+    # An order can only meet events of its own chain, token and receiving
+    # address, so each such group is matched on its own. Inside a group the
+    # events are in time order and a payment window is a contiguous range.
+    event_groups: dict[tuple, list[int]] = {}
+    for ei, e in enumerate(ordered_events):
+        event_groups.setdefault((e.chain, e.token, _norm(e.to_addr)), []).append(ei)
+    order_groups: dict[tuple, list[int]] = {}
+    for oi, o in enumerate(sorted_orders):
+        key = (o.chain, o.token, _norm(o.to_addr))
+        if key in event_groups:
+            order_groups.setdefault(key, []).append(oi)
 
     assigned: dict[int, tuple[int, str]] = {}
     consumed: set[int] = set()
-    for category, edge_ok in layer_defs:
-        adj = [[ei for ei in base_adj[oi] if edge_ok(sorted_orders[oi], ordered_events[ei])]
-               for oi in range(len(sorted_orders))]
-        match_o: dict[int, int] = {}
-        match_e: dict[int, int] = {}
-        for oi in range(len(sorted_orders)):
-            if oi in assigned:
-                continue
-            _try_match(oi, adj, consumed, match_e, match_o)
-        for oi, ei in match_o.items():
-            assigned[oi] = (ei, category)
-            consumed.add(ei)
+
+    def run_layer(category, ois, eis, allowed) -> None:
+        """Match orders ``ois`` to events ``eis``. ``allowed(oi)`` narrows the
+        payment window to the events this layer accepts (None: all of them)."""
+        ois = [oi for oi in ois if oi not in assigned]
+        eis = [ei for ei in eis if ei not in consumed]
+        if not ois or not eis:
+            return
+        times = [ordered_events[ei].timestamp for ei in eis]
+
+        def edges(oi: int) -> int:
+            o = sorted_orders[oi]
+            lo = bisect_left(times, o.window_start)
+            hi = bisect_right(times, o.window_end)
+            if hi <= lo:
+                return 0
+            window = ((1 << (hi - lo)) - 1) << lo
+            extra = allowed(oi, eis)
+            return window if extra is None else window & extra
+
+        got = _match_layer(ois, (1 << len(eis)) - 1, edges)
+        for oi, v in got.items():
+            assigned[oi] = (eis[v], category)
+            consumed.add(eis[v])
+
+    for key, ois in order_groups.items():
+        eis = event_groups[key]
+
+        # 1. Exact amount, and the expected payer where one is given.
+        by_amount: dict[Decimal, list[int]] = {}
+        for ei in eis:
+            by_amount.setdefault(ordered_events[ei].amount, []).append(ei)
+        wanted: dict[Decimal, list[int]] = {}
+        for oi in ois:
+            if sorted_orders[oi].amount in by_amount:
+                wanted.setdefault(sorted_orders[oi].amount, []).append(oi)
+        for amount, group in wanted.items():
+            run_layer("matched", group, by_amount[amount],
+                      _payer_filter(sorted_orders, ordered_events))
+
+        # 2. Expected payer, different amount.
+        by_payer: dict[str, list[int]] = {}
+        for ei in eis:
+            by_payer.setdefault(_norm(ordered_events[ei].from_addr), []).append(ei)
+        wanted_payer: dict[str, list[int]] = {}
+        for oi in ois:
+            if sorted_orders[oi].from_addr:
+                payer = _norm(sorted_orders[oi].from_addr)
+                if payer in by_payer:
+                    wanted_payer.setdefault(payer, []).append(oi)
+        for payer, group in wanted_payer.items():
+            run_layer("amount_mismatch", group, by_payer[payer],
+                      _other_amount_filter(sorted_orders, ordered_events))
+
+        # 3. Anything else that arrived in the window.
+        run_layer("amount_mismatch", ois, eis, lambda oi, local: None)
 
     for oi, order in enumerate(sorted_orders):
         if oi in assigned:

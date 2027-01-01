@@ -66,12 +66,33 @@ class EvmClient:
         blk = self._rpc("eth_getBlockByNumber", [hex(block_number), False])
         return int(blk["timestamp"], 16)
 
+    def _log_tokens(self, tokens: list[str] | None) -> list[str]:
+        """Configured tokens that eth_getLogs can query by contract address.
+
+        By default, entries without a contract address (Arc's native USDC
+        view) and testnet-only entries are skipped. Asking for a token that
+        has no contract address is an error, never a silent gap.
+        """
+        cfg = self.cfg["tokens"]
+
+        def has_contract(symbol: str) -> bool:
+            return str(cfg[symbol]["address"]).lower().startswith("0x")
+
+        if tokens:
+            wanted = [t for t in tokens if t in cfg]
+            bad = [t for t in wanted if not has_contract(t)]
+            if bad:
+                raise ValueError(f"{self.chain}: no contract address to query "
+                                 f"for {', '.join(bad)}")
+            return wanted
+        return [t for t in cfg
+                if has_contract(t) and not t.endswith("_TESTNET")]
+
     def fetch_transfers(self, address: str, from_block: int, to_block: int,
                         tokens: list[str] | None = None) -> list[TransferEvent]:
         """All Transfer events of the configured tokens involving ``address``."""
         head = self.head_block()
-        wanted = [t for t in (tokens or list(self.cfg["tokens"].keys()))
-                  if t in self.cfg["tokens"]]
+        wanted = self._log_tokens(tokens)
         addr = address.lower()
         ts_cache: dict[int, int] = {}
         events: list[TransferEvent] = []
