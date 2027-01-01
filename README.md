@@ -75,7 +75,7 @@ export PYTHONPATH=src
 python3 -m unittest discover -s tests
 ```
 
-54 tests, all offline against mock transports.
+68 tests, all offline against mock transports.
 
 ## License
 
