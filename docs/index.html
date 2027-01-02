@@ -22,7 +22,7 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .nav { max-width: 1120px; margin: 0 auto; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(34,48,74,0.6); }
 .logo { font-weight: 700; font-size: 16px; letter-spacing: 0.4px; color: #fff; }
-.nav-links { display: flex; gap: 20px; font-size: 14px; color: var(--muted); }
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
 .nav-links a { color: var(--muted); }
 .nav-links a:hover { color: #fff; text-decoration: none; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 48px 24px 80px; }
@@ -65,6 +65,13 @@ details { background: var(--surface); border: 1px solid var(--border); border-ra
 summary { cursor: pointer; font-weight: 600; color: #fff; font-size: 15px; }
 details p { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
 footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top: 1px solid rgba(34,48,74,0.6); color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+code { overflow-wrap: anywhere; }
+.table-wrap code { overflow-wrap: normal; }
+.close h3 { color: #fff; font-size: 18px; margin: 32px 0 8px; }
+.close .card h3 { margin-top: 0; }
+.close p, .close li { max-width: 820px; }
+.net-warning { color: #f87171; font-weight: 700; margin: 12px 0; }
+@media (max-width: 720px) { .nav { flex-direction: column; align-items: flex-start; gap: 10px; } }
 </style>
 </head>
 <body>
@@ -73,24 +80,25 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
   <div class="nav-links">
     <a href="#arc">Arc Dual-Precision</a>
     <a href="#sample">Interactive Ledger</a>
-    <a href="#pricing">Pricing</a>
-    <a href="#payment">USDC Checkout</a>
+    <a href="#close">Monthly Close</a>
+    <a href="#pricing">Open Source</a>
+    <a href="#payment">Pay in USDC</a>
     <a href="#faq">FAQ</a>
   </div>
 </nav>
 <main class="wrap">
   <div class="badge badge-green">ZERO API KEYS · ZERO PRIVATE KEYS · ARC DUAL-PRECISION NATIVE</div>
-  <h1>Audit-Ready USDC &amp; EURC Reconciliation<br>Without Paid RPC Keys or Float Drift.</h1>
-  <p class="lead">Built for DAO Treasuries, Web3 Dev Studios, and Global Stablecoin Payroll teams. Pull read-only transfers across Arc, Base, and Arbitrum using pure integer (<code>uint256</code>) math, cleanly separate Arc 18-decimal native USDC gas from 6-decimal ERC-20 flows, and export Accountant CSV/Accountant CSV CSVs + Deterministic tamper-evident invoices.</p>
+  <h1>Exact USDC &amp; EURC Reconciliation<br>Without Paid RPC Keys or Float Drift.</h1>
+  <p class="lead">Built for DAO Treasuries, Web3 Dev Studios, and Global Stablecoin Payroll teams. Pull read-only transfers across Arc, Base, and Arbitrum using pure integer (<code>uint256</code>) math, cleanly separate Arc 18-decimal native USDC gas from 6-decimal ERC-20 flows, and write deterministic JSON reports and self-contained HTML invoices. Need files for QuickBooks Online or Xero? See the <a href="#close">monthly close service</a> for Safes.</p>
   <div class="cta-row">
     <a class="btn btn-primary" href="#sample">Inspect Dual-Precision Ledger</a>
-    <a class="btn btn-secondary" href="#pricing">View Team Licenses</a>
+    <a class="btn btn-secondary" href="#close">Monthly Close for Safes</a>
   </div>
   <div class="stats">
-    <div class="stat"><div class="k">0 API Keys</div><div class="v">Public Read-Only JSON-RPC &amp; Blockscout</div></div>
+    <div class="stat"><div class="k">0 API Keys</div><div class="v">Open-Source Tool · Public Read-Only JSON-RPC</div></div>
     <div class="stat"><div class="k">6 vs 18 dec</div><div class="v">Native Arc Dual-Precision Separation</div></div>
     <div class="stat"><div class="k">uint256</div><div class="v">Exact Integer Accounting · Zero Float Errors</div></div>
-    <div class="stat"><div class="k">Deterministic</div><div class="v">Deterministic Invoice &amp; CSV Export</div></div>
+    <div class="stat"><div class="k">Deterministic</div><div class="v">JSON Report &amp; HTML Invoice</div></div>
   </div>
 
   <section id="arc">
@@ -114,7 +122,7 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
 
   <section id="sample">
     <h2>Interactive Multichain Reconciliation Preview</h2>
-    <p class="sec-sub">Filter by chain or asset to inspect how 6-decimal ERC-20 payouts and 18-decimal Arc native gas are reconciled without floating-point rounding.</p>
+    <p class="sec-sub">Filter by chain or asset to inspect how 6-decimal ERC-20 payouts and 18-decimal Arc native gas are reconciled without floating-point rounding. The rows are invented examples.</p>
     <div class="controls">
       <select id="chain">
         <option value="ALL">All Chains (Arc / Base / Arbitrum)</option>
@@ -130,6 +138,87 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
         <tbody id="tbody"></tbody>
       </table>
     </div>
+  </section>
+
+  <section id="close" class="close">
+    <div class="badge">PAID SERVICE</div>
+    <h2>Month-End Close for Your Safe</h2>
+    <p class="sec-sub">Send a public Safe address and your invoice list. You get back import files for QuickBooks Online or Xero, a list of everything that does not add up, and a sealed record of the month. For Safes on <strong>Ethereum, Base and Arbitrum</strong>, USDC and USDT.</p>
+
+    <div class="grid-3">
+      <div class="card featured">
+        <h3>First month</h3>
+        <div class="price">99 <span>USDC, once</span></div>
+        <ul class="clean">
+          <li>One past month</li>
+          <li>One Safe on one chain</li>
+          <li>Up to 300 transfers</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Monthly close</h3>
+        <div class="price">199 <span>USDC a month</span></div>
+        <ul class="clean">
+          <li>Each new month after it ends</li>
+          <li>One Safe on one chain</li>
+          <li>Up to 300 transfers a month</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Catch-up</h3>
+        <div class="price">79 <span>USDC for each earlier month</span></div>
+        <ul class="clean">
+          <li>Earlier months you still need closed</li>
+          <li>One Safe on one chain</li>
+          <li>Up to 300 transfers a month</li>
+        </ul>
+      </div>
+    </div>
+    <p class="sec-sub" style="margin-top:14px">Larger Safes are quoted separately.</p>
+
+    <h3>What you receive</h3>
+    <ul class="clean">
+      <li><strong>A report you can read.</strong> One page with balances, invoices, transfers and the points that need your attention.</li>
+      <li><strong>Import files.</strong> CSV bank lines for QuickBooks Online or Xero, or QuickBooks journal entries, with import steps and the number of lines to expect.</li>
+      <li><strong>A Safe check.</strong> For each transaction, whether the USDC or USDT that left equals what the owners signed, batches included. Money that left without owner signatures is flagged.</li>
+      <li><strong>An invoice check.</strong> Paid, paid with a different amount, still open, or paid without an invoice.</li>
+      <li><strong>A balance check.</strong> Opening balance, plus money in, minus money out, compared with the balance on chain.</li>
+      <li><strong>A sealed bundle.</strong> Inputs, reports and files in one zip with SHA-256 hashes, so you can show later that nothing changed.</li>
+    </ul>
+
+    <h3>What we have tested</h3>
+    <p class="sec-sub">On 2 January 2027 we imported sample files into a QuickBooks Online trial company (bank lines), a QuickBooks Online sample company (journal entries) and the Xero Demo Company (bank statement). We also read full real months of public Safes on Ethereum, Base and Arbitrum. Company setups differ, so please try the first file in a test company before your live books.</p>
+
+    <h3>How it works</h3>
+    <ol style="color:var(--muted);font-size:14px;padding-left:20px">
+      <li>Message <a href="https://x.com/amberintel" target="_blank" rel="noopener">@amberintel on X</a> with the Safe address, chain and month. Ask for the sample package if you want to see one first.</li>
+      <li>We confirm the scope and price in writing.</li>
+      <li>You pay in USDC on Base and send us the transaction hash.</li>
+      <li>We read the month from public chain nodes (PublicNode and Pocket Network) and check it.</li>
+      <li>You get the package, and its seal in a separate message. You import the files yourself.</li>
+    </ol>
+
+    <h3>What we need, and what we never ask for</h3>
+    <p class="sec-sub">We need the public Safe address, your invoice list as a CSV, and the ledger account names you use. We never ask for private keys, seed phrases, signing rights, or a login to your accounting software. Never post your invoice list in a public GitHub issue.</p>
+
+    <h3>What this is not</h3>
+    <ul class="clean">
+      <li>Not an audit, tax advice or bookkeeping advice. Your accountant decides how items are booked.</li>
+      <li>Stablecoins are listed at face value. Network fees, gains and losses are not included.</li>
+      <li>Bridged versions such as USDC.e are not covered, and neither are Safes older than contract version 1.1.</li>
+      <li>Not a fit for Safes that mostly swap, lend or stake.</li>
+      <li>The service uses its own software, which is not part of the open-source repository.</li>
+    </ul>
+
+    <h3 id="terms">Refunds</h3>
+    <p class="sec-sub">If the files do not match the scope we agreed in writing, tell us within 14 days of delivery. We will fix them within five working days. If we cannot, we refund the fee for that month in full. If we find before delivery that we cannot do the work, we refund in full.</p>
+    <p class="sec-sub">We do not refund because your books turn out to have errors, because an invoice is unpaid, or because the scope changes after delivery. Refunds are paid in USDC on the same network, to an address you confirm in writing. Network fees are ours.</p>
+
+    <h3>How long we keep your files</h3>
+    <p class="sec-sub">We delete the files you sent us and our copy of the package 30 days after delivery. Keep your own copy, and keep the seal apart from it.</p>
+
+    <h3>Limits</h3>
+    <p class="sec-sub">Our liability is limited to the fee you paid for the month in question.</p>
   </section>
 
   <section id="pricing">
@@ -163,16 +252,20 @@ footer { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; border-top:
   </section>
 
   <section id="payment">
-    <h2>Contact &amp; Verification</h2>
+    <h2>Payment &amp; Contact</h2>
     <div class="paybox">
-      <p style="margin-top:0"><strong>Open-Source Core:</strong> Clone and run locally from <a href="https://github.com/rogzd7dev/stablecoin-reconcile">github.com/rogzd7dev/stablecoin-reconcile</a> — no payment or API key required.</p>
-      <p style="margin-bottom:0;color:var(--muted);font-size:13px">For custom integration scopes, DM <a href="https://x.com/amberintel">@amberintel on X</a> or open an issue on <a href="https://github.com/rogzd7dev/stablecoin-reconcile/issues">GitHub</a>. Direct Base USDC settlement address is issued per agreed scope.</p>
+      <p style="margin-top:0"><strong>Please do not pay before we have confirmed the scope and price in writing.</strong></p>
+      <p style="margin:0 0 6px"><strong>Pay the agreed amount in USDC to (Base network only):</strong></p>
+      <div class="mono" id="pay-address" style="word-break:break-all">0xAf16b0EbeC8d64615c7151AD315026Adf1cfb9B8</div>
+      <p class="net-warning">Base network USDC only. Do not send from Ethereum, Arbitrum, Solana, TRON or any other network, and do not send USDT or any other token. Payments sent on the wrong network or in the wrong token may be permanently lost.</p>
+      <p style="color:var(--muted);font-size:13px">Your Safe can be on Ethereum, Base or Arbitrum. The payment itself must be USDC on Base. Compare the whole address before you send, not only its first and last characters. After paying, send the transaction hash to <a href="https://x.com/amberintel" target="_blank" rel="noopener">@amberintel on X</a> by direct message.</p>
+      <p style="margin-bottom:0;color:var(--muted);font-size:13px">The open-source tool needs no payment and no API key: <a href="https://github.com/rogzd7dev/stablecoin-reconcile">github.com/rogzd7dev/stablecoin-reconcile</a>. Technical questions are welcome as <a href="https://github.com/rogzd7dev/stablecoin-reconcile/issues">GitHub issues</a>.</p>
     </div>
   </section>
 
   <section id="faq">
     <h2>Frequently Asked Questions</h2>
-    <details><summary>Does this tool ever touch our multisig or request signing permissions?</summary><p>No. It is strictly read-only and takes public wallet addresses or exported CSV/JSONL files only.</p></details>
+    <details><summary>Does the tool or the service ever touch our multisig or request signing permissions?</summary><p>No. Both are strictly read-only. They use public wallet addresses and the files you provide.</p></details>
     <details><summary>Why integer uint256 math instead of standard float?</summary><p>IEEE-754 floating point cannot represent 18-decimal gas values alongside 6-decimal stablecoin transfers without silent rounding errors during monthly audit closes.</p></details>
   </section>
 </main>
